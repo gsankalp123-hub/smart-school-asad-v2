@@ -1,4 +1,4 @@
-const CACHE_NAME = "smart-school-asad-v2-cache";
+const CACHE_NAME = "smart-school-asad-v3-cache";
 const ASSETS = [
   "./",
   "./index.html",
