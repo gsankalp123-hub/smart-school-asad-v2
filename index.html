@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart School Asad — जिल्हा परिषद प्राथमिक शाळा, आसद</title>
+  <meta name="theme-color" content="#0f4c81" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./logo.png" />
+  <link rel="apple-touch-icon" href="./logo.png" />
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --accent: #b81d68;
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #16202a;
+      --muted: #5a6b7c;
+      --border: #dce4ec;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    header {
+      background: linear-gradient(135deg, var(--primary), #1d70b8);
+      color: #fff;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    header img { width: 52px; height: 52px; border-radius: 50%; background: #fff; padding: 2px; object-fit: cover; }
+    header h1 { margin: 0; font-size: 1.1rem; }
+    header p { margin: 2px 0 0; font-size: 0.82rem; opacity: 0.92; }
+    .container { max-width: 960px; margin: 16px auto; padding: 0 14px 40px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(15, 76, 129, 0.05);
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+    button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button.secondary { background: var(--accent); }
+    button.ghost { background: #e8eef5; color: var(--text); }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { border: 1px solid var(--border); padding: 8px; text-align: left; }
+    th { background: #eef4fa; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; background: #e6f0fa; color: var(--primary); }
+    .hidden { display: none; }
+    @media print {
+      header, .no-print { display: none !important; }
+      body { background: #fff; }
+      .card { box-shadow: none; border: 1px solid #999; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="./logo.png" alt="Smart School Asad Logo" />
+    <div>
+      <h1>Smart School Asad (v2)</h1>
+      <p>जिल्हा परिषद प्राथमिक शाळा, आसद • ता. कडेगाव, जि. सांगली • U-DISE: 27351104701</p>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- लॉगिन कार्ड -->
+    <section id="loginCard" class="card">
+      <h2 style="margin-top:0;">लॉगिन (मुख्याध्यापक / शिक्षक / पालक)</h2>
+      <div class="grid">
+        <div>
+          <label>भूमिका</label>
+          <select id="loginRole">
+            <option value="HM">मुख्याध्यापक</option>
+            <option value="Teacher">वर्ग शिक्षक (इ. १ ते ४)</option>
+            <option value="Parent">पालक / विद्यार्थी</option>
+          </select>
+        </div>
+        <div>
+          <label>मोबाईल नंबर</label>
+          <input id="loginMobile" type="tel" placeholder="उदा. 9309736073" />
+        </div>
+        <div>
+          <label>PIN (शेवटचे ४ अंक)</label>
+          <input id="loginPin" type="password" maxlength="4" placeholder="1234" />
+        </div>
+      </div>
+      <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+        <button onclick="loginUser()">लॉगिन करा</button>
+        <button class="ghost" onclick="quickParentLogin()">पालक झटपट प्रवेश</button>
+      </div>
+      <p style="font-size:0.82rem; color:var(--muted); margin-top:10px;">
+        नोंद: मुख्याध्यापक (9309736073), इ. १ (9422530804), इ. ३ (9834868749), इ. ४ (8766597277) — प्रारंभिक PIN: 1234.
+      </p>
+    </section>
+
+    <!-- मुख्य ॲप -->
+    <section id="appSection" class="hidden">
+      <div class="card no-print" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div>
+          <strong id="activeUserLabel"></strong>
+          <span class="badge" id="activeClassBadge"></span>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="ghost" onclick="window.print()">A4 प्रिंट / PDF</button>
+          <button class="secondary" onclick="logoutUser()">बाहेर पडा</button>
+        </div>
+      </div>
+
+      <div class="tabs no-print">
+        <button class="ghost" onclick="showTab('attendance')">हजेरी</button>
+        <button class="ghost" onclick="showTab('progress')">मूल्यमापन व प्रगतीपत्रक</button>
+        <button class="ghost" onclick="showTab('notices')">माझी शाळा / सूचना</button>
+        <button class="ghost" onclick="showTab('staff')">शिक्षक व वर्ग</button>
+      </div>
+
+      <!-- हजेरी -->
+      <div id="tab-attendance" class="card">
+        <h3>दैनिक हजेरी</h3>
+        <div class="grid no-print" style="margin-bottom:10px;">
+          <div>
+            <label>इयत्ता निवडा</label>
+            <select id="attClass" onchange="renderAttendance()">
+              <option value="1">इयत्ता १ ली</option>
+              <option value="2" selected>इयत्ता २ री</option>
+              <option value="3">इयत्ता ३ री</option>
+              <option value="4">इयत्ता ४ थी</option>
+            </select>
+          </div>
+          <div>
+            <label>नवीन विद्यार्थी नाव</label>
+            <input id="newStudentName" placeholder="विद्यार्थ्याचे पूर्ण नाव" />
+          </div>
+          <div style="display:flex; align-items:end;">
+            <button onclick="addStudent()">+ विद्यार्थी जोडा</button>
+          </div>
+        </div>
+        <div id="attendanceList"></div>
+        <div class="no-print" style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+          <button onclick="saveAttendance()">हजेरी जतन करा</button>
+          <button class="secondary" onclick="shareAttendanceWhatsApp()">WhatsApp अहवाल पाठवा</button>
+        </div>
+      </div>
+
+      <!-- मूल्यमापन -->
+      <div id="tab-progress" class="card hidden">
+        <h3>७ विषय मूल्यमापन व मासिक पायाभूत क्षमता</h3>
+        <p style="font-size:0.86rem; color:var(--muted);">मोहीम: आनंदी वाचू, आनंदे शिकू, गुणवत्ता साधू • दप्तराचे ओझे कमी वेळापत्रकानुसार</p>
+        <div id="progressList"></div>
+      </div>
+
+      <!-- सूचना -->
+      <div id="tab-notices" class="card hidden">
+        <h3>माझी शाळा - माझी गुणवत्ता विकास अभियान (सूचना व उपक्रम)</h3>
+        <div class="grid no-print" style="margin-bottom:10px;">
+          <input id="noticeInput" placeholder="नवीन सूचना / गृहपाठ / सुट्टीचा संदेश लिहा" />
+          <button onclick="addNotice()">सूचना प्रसिद्ध करा</button>
+        </div>
+        <ul id="noticeList"></ul>
+      </div>
+
+      <!-- शिक्षक व वर्ग -->
+      <div id="tab-staff" class="card hidden">
+        <h3>शाळा कर्मचारी व वर्ग नियोजन</h3>
+        <table>
+          <thead>
+            <tr><th>पद</th><th>नाव</th><th>इयत्ता</th><th>मोबाईल</th></tr>
+          </thead>
+          <tbody id="staffTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "smart_school_asad_v2_data";
+    const SESSION_KEY = "smart_school_asad_v2_session";
+
+    const DEFAULT_DATA = {
+      staff: [
+        { role: "मुख्याध्यापक", name: "गोपाळ बाळकृष्ण पाटसुपे", classNo: "2", mobile: "9309736073", pin: "1234" },
+        { role: "शिक्षक", name: "अंकिता संकेत जाधव", classNo: "1", mobile: "9422530804", pin: "1234" },
+        { role: "शिक्षक", name: "सविता सुभाष सुतार", classNo: "3", mobile: "9834868749", pin: "1234" },
+        { role: "शिक्षक", name: "बाळासाहेब सुभाष चोपडे", classNo: "4", mobile: "8766597277", pin: "1234" }
+      ],
+      students: {
+        "1": ["विद्यार्थी १ (इ. १)"],
+        "2": ["विद्यार्थी १ (इ. २)"],
+        "3": ["विद्यार्थी १ (इ. ३)"],
+        "4": ["विद्यार्थी १ (इ. ४)"]
+      },
+      attendance: {},
+      notices: [
+        "माझी शाळा - माझी गुणवत्ता विकास अभियान अंतर्गत दुपारच्या सत्रात वाचन-लेखन सराव सुरू.",
+        "दप्तराचे ओझे कमी उपक्रमासाठी वर्गनिहाय वेळापत्रक तपासा."
+      ]
+    };
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : structuredClone(DEFAULT_DATA);
+      } catch {
+        return structuredClone(DEFAULT_DATA);
+      }
+    }
+
+    function saveData(data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    let appData = loadData();
+    let currentSession = null;
+
+    function loginUser() {
+      const role = document.getElementById("loginRole").value;
+      const mobile = document.getElementById("loginMobile").value.trim();
+      const pin = document.getElementById("loginPin").value.trim();
+
+      if (role === "Parent") {
+        currentSession = { role: "Parent", name: "पालक / विद्यार्थी", classNo: "2" };
+        enterApp();
+        return;
+      }
+
+      const found = appData.staff.find(s => s.mobile === mobile && s.pin === pin);
+      if (!found) {
+        alert("मोबाईल नंबर किंवा PIN जुळत नाही. कृपया तपासा.");
+        return;
+      }
+      currentSession = { role: found.role, name: found.name, classNo: found.classNo };
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify(currentSession));
+      enterApp();
+    }
+
+    function quickParentLogin() {
+      currentSession = { role: "Parent", name: "पालक / विद्यार्थी", classNo: "2" };
+      enterApp();
+    }
+
+    function logoutUser() {
+      sessionStorage.removeItem(SESSION_KEY);
+      currentSession = null;
+      document.getElementById("appSection").classList.add("hidden");
+      document.getElementById("loginCard").classList.remove("hidden");
+    }
+
+    function enterApp() {
+      document.getElementById("loginCard").classList.add("hidden");
+      document.getElementById("appSection").classList.remove("hidden");
+      document.getElementById("activeUserLabel").textContent = `${currentSession.name} (${currentSession.role})`;
+      document.getElementById("activeClassBadge").textContent = `इयत्ता ${currentSession.classNo} ली`;
+      document.getElementById("attClass").value = currentSession.classNo || "2";
+      renderStaff();
+      renderAttendance();
+      renderProgress();
+      renderNotices();
+    }
+
+    function showTab(name) {
+      ["attendance", "progress", "notices", "staff"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== name);
+      });
+    }
+
+    function addStudent() {
+      const cls = document.getElementById("attClass").value;
+      const name = document.getElementById("newStudentName").value.trim();
+      if (!name) return;
+      appData.students[cls] = appData.students[cls] || [];
+      appData.students[cls].push(name);
+      saveData(appData);
+      document.getElementById("newStudentName").value = "";
+      renderAttendance();
+    }
+
+    function todayKey(cls) {
+      const d = new Date().toISOString().slice(0, 10);
+      return `${d}_${cls}`;
+    }
+
+    function renderAttendance() {
+      const cls = document.getElementById("attClass").value;
+      const list = appData.students[cls] || [];
+      const key = todayKey(cls);
+      const saved = appData.attendance[key] || {};
+      let html = "<table><thead><tr><th>अ.क्र.</th><th>विद्यार्थ्याचे नाव</th><th>स्थिती</th></tr></thead><tbody>";
+      list.forEach((student, idx) => {
+        const status = saved[student] || "हजर";
+        html += `<tr>
+          <td>${idx + 1}</td>
+          <td>${student}</td>
+          <td>
+            <select data-student="${student}" class="att-select">
+              <option value="हजर" ${status === "हजर" ? "selected" : ""}>हजर</option>
+              <option value="गैरहजर" ${status === "गैरहजर" ? "selected" : ""}>गैरहजर</option>
+            </select>
+          </td>
+        </tr>`;
+      });
+      html += "</tbody></table>";
+      document.getElementById("attendanceList").innerHTML = html;
+    }
+
+    function saveAttendance() {
+      const cls = document.getElementById("attClass").value;
+      const key = todayKey(cls);
+      const map = {};
+      document.querySelectorAll(".att-select").forEach(sel => {
+        map[sel.dataset.student] = sel.value;
+      });
+      appData.attendance[key] = map;
+      saveData(appData);
+      alert("हजेरी जतन झाली.");
+    }
+
+    function shareAttendanceWhatsApp() {
+      const cls = document.getElementById("attClass").value;
+      const key = todayKey(cls);
+      const map = appData.attendance[key] || {};
+      const lines = Object.entries(map).map(([n, s]) => `• ${n}: ${s}`);
+      const msg = `*Smart School Asad* (इ. ${cls} ली)\nदिनांक: ${key.slice(0, 10)}\n${lines.join("\n") || "हजेरी नोंद बाकी."}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+
+    function renderProgress() {
+      const cls = document.getElementById("attClass").value;
+      const list = appData.students[cls] || [];
+      const subjects = ["मराठी", "गणित", "इंग्रजी", "परिसर अभ्यास", "कला", "कार्यनुभव", "शारीरिक शिक्षण"];
+      let html = "<table><thead><tr><th>विद्यार्थी</th><th>७ विषय स्तर</th><th>पायाभूत क्षमता</th></tr></thead><tbody>";
+      list.forEach(s => {
+        html += `<tr><td>${s}</td><td>${subjects.join(", ")}</td><td>प्रगत (आनंदी वाचू, आनंदे शिकू)</td></tr>`;
+      });
+      html += "</tbody></table>";
+      document.getElementById("progressList").innerHTML = html;
+    }
+
+    function addNotice() {
+      const inp = document.getElementById("noticeInput");
+      const text = inp.value.trim();
+      if (!text) return;
+      appData.notices.unshift(text);
+      saveData(appData);
+      inp.value = "";
+      renderNotices();
+    }
+
+    function renderNotices() {
+      document.getElementById("noticeList").innerHTML =
+        appData.notices.map(n => `<li style="margin-bottom:6px;">${n}</li>`).join("");
+    }
+
+    function renderStaff() {
+      document.getElementById("staffTableBody").innerHTML = appData.staff
+        .map(s => `<tr><td>${s.role}</td><td>${s.name}</td><td>इ. ${s.classNo} ली</td><td>${s.mobile}</td></tr>`)
+        .join("");
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    const savedSession = sessionStorage.getItem(SESSION_KEY);
+    if (savedSession) {
+      currentSession = JSON.parse(savedSession);
+      enterApp();
+    }
+  </script>
+</body>
+</html>
